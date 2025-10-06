@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Fortress</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 35px 30px;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 1.8em;
+      font-weight: 700;
+      color: #5a3ea6;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      font-size: 0.95em;
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input[type="password"]:focus {
+      border-color: #764ba2;
+      box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+    }
+
+    .strength-label {
+      font-size: 1.05em;
+      font-weight: 600;
+      margin: 10px 0 15px;
+      color: #22c55e;
+    }
+
+    .criteria-list {
+      text-align: left;
+      margin-top: 15px;
+    }
+
+    .criteria-item {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 0.95em;
+      color: #444;
+    }
+
+    .criteria-item span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+
+    .criteria-met span {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .criteria-not-met span {
+      background: #f87171;
+      color: #fff;
+    }
+
+    .tips {
+      margin-top: 25px;
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.9em;
+      color: #555;
+    }
+
+    .tips h3 {
+      font-size: 1em;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .tips ul {
+      padding-left: 18px;
+      list-style: disc;
+    }
+
+    .tips li {
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">🔒 Password Fortress</div>
+    <div class="subtitle">Create an unbreakable password</div>
+
+    <div class="input-group">
+      <input type="password" id="passwordInput" placeholder="Enter your password..." />
+    </div>
+
+    <div class="strength-label" id="strengthLabel">Enter a password to analyze</div>
+
+    <div class="criteria-list">
+      <div class="criteria-item" id="lengthItem"><span>✗</span> At least 8 characters long</div>
+      <div class="criteria-item" id="uppercaseItem"><span>✗</span> Contains uppercase letter (A-Z)</div>
+      <div class="criteria-item" id="lowercaseItem"><span>✗</span> Contains lowercase letter (a-z)</div>
+      <div class="criteria-item" id="numberItem"><span>✗</span> Contains a number (0-9)</div>
+      <div class="criteria-item" id="specialItem"><span>✗</span> Contains special character (!@#$...)</div>
+    </div>
+
+    <div class="tips">
+      <h3>💡 Password Tips</h3>
+      <ul>
+        <li>Use a mix of letters, numbers, and symbols</li>
+        <li>Avoid personal information like birthdays</li>
+        <li>Consider using a passphrase with spaces</li>
+        <li>Make it unique for each account</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function assessPasswordStrength(password) {
+      const criteria = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /\d/.test(password),
+        special: /[^A-Za-z0-9]/.test(password)
+      };
+
+      const score = Object.values(criteria).filter(Boolean).length;
+      let strengthText = "Weak Password ❌";
+      let color = "#f87171";
+
+      if (score === 5) {
+        strengthText = "Strong Password! 🎉";
+        color = "#22c55e";
+      } else if (score >= 3) {
+        strengthText = "Medium Strength ⚠️";
+        color = "#facc15";
+      }
+
+      return { criteria, strengthText, color };
+    }
+
+    function updatePasswordStrength() {
+      const password = document.getElementById("passwordInput").value;
+      const { criteria, strengthText, color } = assessPasswordStrength(password);
+
+      const strengthLabel = document.getElementById("strengthLabel");
+      strengthLabel.textContent = password ? strengthText : "Enter a password to analyze";
+      strengthLabel.style.color = color;
+
+      const criteriaItems = {
+        length: document.getElementById("lengthItem"),
+        uppercase: document.getElementById("uppercaseItem"),
+        lowercase: document.getElementById("lowercaseItem"),
+        number: document.getElementById("numberItem"),
+        special: document.getElementById("specialItem"),
+      };
+
+      Object.entries(criteria).forEach(([key, met]) => {
+        const item = criteriaItems[key];
+        const span = item.querySelector("span");
+        if (met) {
+          item.className = "criteria-item criteria-met";
+          span.textContent = "✓";
+        } else {
+          item.className = "criteria-item criteria-not-met";
+          span.textContent = "✗";
+        }
+      });
+    }
+
+    document.getElementById("passwordInput").addEventListener("input", updatePasswordStrength);
+  </script>
+</body>
+</html>
